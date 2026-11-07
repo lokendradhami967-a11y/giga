@@ -1,4 +1,4 @@
-# Kite — Django backend + frontend (one project)
+# Giga — Django backend + frontend (one project)
 
 Django serves **both** the API and `kite.html`, so there is nothing else to
 run: no Docker, no Postgres, no Live Server, no CORS setup.
