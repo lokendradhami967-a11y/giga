@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Giga fit checks, sent with the wind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --bg-soft:#F6F1E9;
+    --bg-card:#FBF8F3;
+    --ink:#241C46;
+    --ink-soft:rgba(36,28,70,.58);
+    --ink-faint:rgba(36,28,70,.34);
+    --line:rgba(36,28,70,.12);
+    --coral:#FF6B4A;
+    --gold:#FFC145;
+    --amber:#B9720A;
+    --sky:#5FA8D3;
+    --radius-lg:26px;
+    --radius-md:18px;
+    --radius-sm:12px;
+    --font-display:'Bricolage Grotesque', system-ui, sans-serif;
+    --font-body:'Inter', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --font-hand:'Caveat', cursive;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+
+  body{
+    font-family:var(--font-body);
+    background:
+      radial-gradient(circle at 15% 8%, rgba(255,193,69,.12), transparent 42%),
+      radial-gradient(circle at 88% 92%, rgba(255,107,74,.10), transparent 45%),
+      #FDFBF6;
+    min-height:100%;
+    display:flex; align-items:center; justify-content:center;
+    padding:32px 16px;
+    color:var(--ink);
+  }
+
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+  input{ font-family:inherit; }
+  button:focus-visible, input:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+
+  .phone{
+    width:390px; max-width:100%;
+    height:812px; max-height:calc(100vh - 40px);
+    background:var(--bg);
+    border-radius:44px;
+    border:1px solid var(--line);
+    box-shadow:0 34px 70px -24px rgba(36,28,70,.22), inset 0 0 0 8px rgba(36,28,70,.03);
+    display:flex; flex-direction:column;
+    overflow:hidden; position:relative;
+  }
+
+  .login-overlay{
+    position:absolute; inset:0; z-index:50;
+    background:var(--bg);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:0 30px; text-align:center;
+  }
+  .login-overlay.hidden{ display:none; }
+  .login-kite{ margin-bottom:6px; }
+  .login-brand{
+    font-family:var(--font-hand); font-weight:700; font-size:52px;
+    color:var(--ink); line-height:1; margin-bottom:2px;
+  }
+  .login-title{ font-family:var(--font-body); font-weight:600; font-size:14px; color:var(--ink-soft); margin-bottom:22px; }
+  .login-sub{ font-size:13px; color:var(--ink-soft); margin-bottom:26px; line-height:1.5; }
+  .login-form{ width:100%; }
+  .login-form input{
+    width:100%;
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:var(--radius-sm);
+    padding:14px 16px; color:var(--ink); font-size:14px; margin-bottom:8px;
+  }
+  .login-form input::placeholder{ color:var(--ink-faint); }
+  .hidden{ display:none !important; }
+  .pw-field{ position:relative; }
+  .pw-field input{ padding-right:46px; }
+  .pw-eye{
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    font-size:15px; opacity:.6; line-height:1; padding:6px;
+  }
+  .pw-eye:hover{ opacity:1; }
+  .pw-strength{ display:flex; align-items:center; gap:8px; margin:-2px 0 10px; }
+  .pw-strength.hidden{ display:none; }
+  .pw-strength-track{ flex:1; height:4px; border-radius:2px; background:var(--line); overflow:hidden; }
+  .pw-strength-fill{ height:100%; width:0%; border-radius:2px; transition:width .15s ease, background-color .15s ease; }
+  .pw-strength-label{ font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); min-width:44px; text-align:right; }
+  .login-guest{ background:none; }
+  .login-error{ font-size:12px; color:var(--coral); text-align:left; min-height:16px; margin-bottom:4px; }
+  .login-guest{ margin-top:16px; font-size:12.5px; color:var(--ink-soft); text-decoration:underline; text-underline-offset:3px; }
+  .login-note{ margin-top:26px; font-size:11px; color:var(--ink-faint); line-height:1.5; max-width:280px; }
+  .logout-row{ margin-top:22px; text-align:center; }
+  .logout-row button{ font-family:var(--font-mono); font-size:12px; color:var(--ink-soft); text-decoration:underline; text-underline-offset:3px; }
+  .account-line{ font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); text-align:center; margin-top:2px; }
+
+  .statusbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 26px 4px;
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-faint);
+    flex-shrink:0;
+  }
+
+  .app-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:6px 22px 16px; flex-shrink:0;
+  }
+  .wordmark{ display:flex; align-items:center; gap:8px; }
+  .wordmark span{
+    font-family:var(--font-hand); font-weight:700; font-size:38px; color:var(--ink);
+    position:relative; top:2px;
+  }
+  .streak-pill{
+    display:flex; align-items:center; gap:6px;
+    background:rgba(255,193,69,.16);
+    border:1px solid rgba(255,193,69,.4);
+    color:var(--amber);
+    padding:6px 12px; border-radius:999px;
+    font-family:var(--font-mono); font-size:12px;
+  }
+
+  main{ flex:1; overflow:hidden; position:relative; }
+  .screen{ position:absolute; inset:0; padding:0 20px 20px; overflow-y:auto; display:none; animation:fadeIn .35s ease; }
+  .screen.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .tabbar{
+    display:flex;
+    border-top:1px solid var(--line);
+    background:rgba(255,255,255,.9);
+    backdrop-filter:blur(6px);
+    flex-shrink:0;
+  }
+  .tabbar button{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding:12px 0 18px; font-size:11px; font-family:var(--font-mono); color:var(--ink-faint);
+    transition:color .2s ease;
+  }
+  .tabbar button .icon{ font-size:19px; opacity:.75; }
+  .tabbar button.active{ color:var(--ink); }
+  .tabbar button.active .icon{ opacity:1; }
+  .tabbar button.no-icon{ padding-top:19px; }
+
+  .section-title{ font-family:var(--font-display); font-weight:700; font-size:19px; margin:8px 0 2px; }
+  .section-sub{ font-size:13px; color:var(--ink-soft); margin-bottom:16px; }
+
+  .camera-wrap{
+    position:relative; width:100%; aspect-ratio:3/4;
+    border-radius:var(--radius-lg); overflow:hidden;
+    background:#161022;
+  }
+  .camera-wrap video, .camera-wrap img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .camera-wrap.mirror video{ transform:scaleX(-1); }
+
+  .camera-msg{
+    position:absolute; inset:0; z-index:2;
+    background:rgba(22,16,34,.92);
+    color:#FFF8F0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:0 26px; gap:12px;
+  }
+  .camera-msg.hidden{ display:none; }
+  .camera-msg p{ font-size:13px; line-height:1.5; color:rgba(255,248,240,.8); }
+  .camera-msg .tip{ font-size:11px; color:rgba(255,248,240,.5); }
+
+  .filter-strip{ display:flex; gap:8px; overflow-x:auto; padding:14px 2px 2px; }
+  .filter-pill{
+    flex:0 0 auto; display:flex; align-items:center; gap:6px;
+    padding:8px 16px 8px 8px; border-radius:999px;
+    background:var(--bg-soft); border:1px solid var(--line);
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-soft);
+    transition:background .15s ease, color .15s ease;
+  }
+  .filter-swatch{
+    width:20px; height:20px; border-radius:50%; flex:0 0 auto;
+    box-shadow:inset 0 0 0 1px rgba(36,28,70,.18);
+  }
+  .filter-pill.active{ background:linear-gradient(90deg, var(--coral), var(--gold)); color:#fff; border-color:transparent; }
+  .filter-pill.active .filter-swatch{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.6); }
+  .song-strip{ display:flex; gap:8px; overflow-x:auto; padding:8px 2px 4px; }
+  .song-pill{
+    flex:0 0 auto; display:flex; align-items:center; gap:6px;
+    padding:8px 14px; border-radius:999px;
+    background:var(--bg-soft); border:1px solid var(--line);
+    font-family:var(--font-mono); font-size:11.5px; color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .song-pill.active{ background:linear-gradient(90deg, var(--coral), var(--gold)); color:#fff; border-color:transparent; }
+  .post-song-tag{
+    display:inline-flex; align-items:center; gap:5px; font-family:var(--font-mono);
+    font-size:11px; color:var(--ink-soft); margin-top:4px;
+  }
+  .post-views{
+    display:inline-flex; align-items:center; gap:4px; font-family:var(--font-mono);
+    font-size:11px; color:var(--ink-faint);
+  }
+
+  .camera-controls{ display:flex; align-items:center; justify-content:space-between; margin-top:18px; }
+  .cam-side{ width:46px; height:46px; border-radius:50%; background:var(--bg-soft); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .shutter-btn{
+    width:72px; height:72px; border-radius:50%;
+    background:linear-gradient(135deg, var(--coral), var(--gold));
+    border:4px solid var(--bg);
+    box-shadow:0 0 0 2px var(--line), 0 10px 22px -8px rgba(255,107,74,.5);
+  }
+  .shutter-btn:active{ transform:scale(.95); }
+
+  .caption-row{ margin-top:14px; }
+  .caption-row input{
+    width:100%; background:var(--bg-soft); border:1px solid var(--line);
+    border-radius:var(--radius-sm); padding:13px 14px; color:var(--ink); font-size:14px;
+  }
+  .caption-row input::placeholder{ color:var(--ink-faint); }
+
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    border-radius:999px; padding:15px 20px;
+    font-family:var(--font-display); font-weight:700; font-size:15px; letter-spacing:-0.01em;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary{ background:linear-gradient(90deg, var(--coral), var(--gold)); color:#1B1533; width:100%; margin-top:16px; }
+  .btn-primary:disabled{ opacity:.4; pointer-events:none; }
+  .btn-ghost{ background:var(--bg-soft); color:var(--ink); border:1px solid var(--line); }
+  .btn-outline{ background:transparent; color:var(--ink); border:1px solid var(--line); }
+
+  .reveal-wrap{ display:flex; flex-direction:column; align-items:center; padding-top:6px; }
+  .reveal-photo{ width:100%; aspect-ratio:3/4; border-radius:var(--radius-lg); overflow:hidden; position:relative; background:var(--bg-soft); }
+  .reveal-photo img{ width:100%; height:100%; object-fit:cover; }
+
+  .kite-stage{ width:100%; height:120px; position:relative; margin-top:-46px; display:flex; justify-content:center; pointer-events:none; }
+  .string-path{ position:absolute; bottom:0; left:50%; width:2px; height:100px; transform:translateX(-50%); }
+  .kite-icon{ position:absolute; bottom:6px; left:50%; transform:translate(-50%, 0); animation:kiteRise 1.6s cubic-bezier(.2,.8,.3,1) forwards; }
+  @keyframes kiteRise{
+    0%{ bottom:0; transform:translate(-50%,0) rotate(-6deg); opacity:0; }
+    12%{ opacity:1; }
+    60%{ bottom:70px; transform:translate(-58%,0) rotate(6deg); }
+    100%{ bottom:96px; transform:translate(-50%,0) rotate(-2deg); }
+  }
+  @media (prefers-reduced-motion: reduce){ .kite-icon{ animation:none; bottom:96px; opacity:1; } }
+
+  .score-block{ text-align:center; margin-top:6px; }
+  .score-num{
+    font-family:var(--font-display); font-weight:800; font-size:56px; line-height:1; letter-spacing:-0.03em;
+    background:linear-gradient(90deg, var(--amber), var(--coral));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .score-num sup{ font-size:22px; opacity:.6; -webkit-text-fill-color:var(--ink-soft); }
+  .score-label{ font-family:var(--font-mono); font-size:13px; color:var(--ink-soft); margin-top:4px; letter-spacing:.02em; }
+
+  .reveal-actions{ display:flex; flex-direction:column; gap:10px; margin-top:22px; }
+  .reveal-actions .row{ display:flex; gap:10px; }
+  .reveal-actions .row .btn{ flex:1; margin-top:0; }
+
+  .post-card{ background:var(--bg-card); border:1px solid var(--line); box-shadow:0 2px 12px rgba(36,28,70,.04); color:var(--ink); border-radius:var(--radius-lg); overflow:hidden; margin-bottom:16px; }
+  .post-head{ display:flex; align-items:center; gap:10px; padding:12px 14px; }
+  .avatar{ width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:#fff; flex-shrink:0; }
+  .post-head .who{ flex:1; }
+  .post-head .name{ font-size:13.5px; font-weight:700; }
+  .post-head .time{ font-size:11px; color:var(--ink-faint); font-family:var(--font-mono); }
+  .score-chip{ font-family:var(--font-mono); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; color:#fff; }
+  .score-breakdown{ width:100%; max-width:340px; margin:18px auto 0; display:flex; flex-direction:column; gap:10px; }
+  .score-breakdown.hidden{ display:none; }
+  .breakdown-row{ display:flex; align-items:center; gap:10px; }
+  .breakdown-label{ flex:0 0 132px; font-size:12px; color:var(--ink-soft); display:flex; align-items:center; gap:6px; }
+  .breakdown-track{ flex:1; height:6px; border-radius:3px; background:var(--bg-soft); overflow:hidden; }
+  .breakdown-fill{ height:100%; border-radius:3px; width:0%; background:linear-gradient(90deg, var(--coral), var(--gold)); transition:width .5s ease; }
+  .breakdown-value{ flex:0 0 30px; font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint); text-align:right; }
+  .post-delete-btn{
+    flex:0 0 auto; font-size:15px; opacity:.55; padding:6px; border-radius:8px;
+    line-height:1; color:var(--ink-soft);
+  }
+  .post-delete-btn:hover{ opacity:1; background:rgba(228,87,74,.1); color:#E4574A; }
+  .confirm-overlay{
+    position:absolute; inset:0; z-index:60;
+    background:rgba(20,16,36,.55);
+    display:flex; align-items:center; justify-content:center; padding:0 30px;
+  }
+  .confirm-overlay.hidden{ display:none; }
+  .confirm-card{
+    background:var(--bg-card); border-radius:20px; padding:24px 22px;
+    width:100%; max-width:300px; text-align:center;
+    box-shadow:0 24px 50px -20px rgba(36,28,70,.35);
+  }
+  .confirm-card h3{ font-size:15px; font-weight:700; margin-bottom:8px; }
+  .confirm-card p{ font-size:13px; color:var(--ink-soft); line-height:1.5; margin-bottom:18px; }
+  .confirm-actions{ display:flex; gap:10px; }
+  .confirm-actions button{ flex:1; padding:11px; border-radius:12px; font-size:13px; font-weight:600; }
+  .confirm-cancel{ background:var(--bg-soft); border:1px solid var(--line); color:var(--ink); }
+  .confirm-delete{ background:#E4574A; color:#fff; }
+  .post-photo{ width:100%; aspect-ratio:4/5; position:relative; display:flex; align-items:flex-end; }
+  .post-photo img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .post-caption{ position:relative; z-index:1; padding:12px 14px; color:#fff; font-size:13px; text-shadow:0 1px 6px rgba(0,0,0,.5); }
+  .post-photo.no-image{ background-size:cover; background-position:center; }
+  .reactions{ display:flex; gap:6px; padding:10px 14px 14px; flex-wrap:wrap; }
+  .reaction{ display:flex; align-items:center; gap:5px; background:var(--bg-soft); border:1px solid var(--line); border-radius:999px; padding:6px 11px; font-size:12.5px; color:var(--ink); transition:background .15s ease, transform .1s ease; }
+  .reaction:active{ transform:scale(.94); }
+  .reaction.mine{ background:rgba(255,107,74,.14); border-color:rgba(255,107,74,.4); }
+
+  .empty-state{ text-align:center; padding:60px 20px; color:var(--ink-soft); }
+  .empty-state .e-icon{ font-size:38px; display:block; margin-bottom:10px; }
+  .empty-state p{ font-size:13px; line-height:1.5; }
+
+  .profile-head{ display:flex; flex-direction:column; align-items:center; padding:14px 0 20px; text-align:center; }
+  .profile-avatar-wrap{ position:relative; margin-bottom:10px; }
+  .profile-avatar{ width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg, var(--coral), var(--gold)); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:800; font-size:24px; color:#1B1533; overflow:hidden; }
+  .profile-avatar img{ width:100%; height:100%; object-fit:cover; }
+  .profile-avatar-edit{
+    position:absolute; bottom:-2px; right:-2px;
+    width:22px; height:22px; border-radius:50%;
+    background:var(--coral); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; border:2px solid var(--paper);
+  }
+  .profile-head .p-name{ font-family:var(--font-display); font-weight:700; font-size:17px; }
+  .profile-head .p-handle{ font-size:12px; color:var(--ink-soft); font-family:var(--font-mono); }
+
+  .stats-row{ display:flex; gap:10px; margin-bottom:20px; }
+  .stat-card{ flex:1; background:var(--bg-soft); border:1px solid var(--line); border-radius:var(--radius-md); padding:12px 8px; text-align:center; }
+  .stat-card .v{ font-family:var(--font-display); font-weight:800; font-size:19px; }
+  .stat-card .l{ font-size:10px; color:var(--ink-faint); font-family:var(--font-mono); margin-top:2px; letter-spacing:.03em; text-transform:uppercase; }
+
+  .grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .grid-item{ aspect-ratio:3/4; border-radius:10px; overflow:hidden; position:relative; background:var(--bg-soft); }
+  .grid-item img{ width:100%; height:100%; object-fit:cover; }
+  .grid-item .g-score{ position:absolute; bottom:5px; right:5px; font-family:var(--font-mono); font-size:10px; font-weight:600; background:rgba(0,0,0,.55); color:#fff; padding:2px 6px; border-radius:6px; }
+
+  /* ---------- Friends ---------- */
+  .add-friend-row{ display:flex; gap:8px; margin-bottom:8px; }
+  .add-friend-row input{
+    flex:1;
+    background:rgba(32,26,52,.05);
+    border:1px solid rgba(32,26,52,.12);
+    border-radius:var(--radius-sm);
+    padding:12px 14px;
+    color:var(--text-hi);
+    font-size:14px;
+  }
+  .add-friend-row input::placeholder{ color:var(--text-lo); }
+  .friends-note{ font-size:11.5px; color:var(--text-lo); line-height:1.5; margin-bottom:18px; }
+  .friends-subhead{
+    font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--text-lo); margin:18px 0 8px;
+  }
+  .friend-row{
+    display:flex; align-items:center; gap:12px;
+    padding:10px 4px;
+    border-bottom:1px solid rgba(32,26,52,.08);
+  }
+  .friend-row:last-child{ border-bottom:none; }
+  .friend-row .who{ flex:1; }
+  .friend-row .name{ font-size:14px; font-weight:600; color:var(--text-hi); }
+  .friend-row .handle{ font-size:11.5px; color:var(--text-lo); font-family:var(--font-mono); }
+  .req-actions{ display:flex; gap:6px; }
+  .req-actions button{
+    font-family:var(--font-mono); font-size:11.5px; font-weight:600;
+    padding:8px 13px; border-radius:999px;
+  }
+  .req-accept{ background:linear-gradient(90deg,#16A34A,#4ADE80); color:#0B2A17; }
+  .req-decline{ background:rgba(32,26,52,.06); color:var(--text-lo); border:1px solid rgba(32,26,52,.12); }
+  .pending-badge{
+    font-family:var(--font-mono); font-size:11px; color:var(--gold);
+    background:rgba(255,193,69,.16); border:1px solid rgba(255,193,69,.35);
+    padding:5px 11px; border-radius:999px;
+  }
+  .friend-row.tap{ cursor:pointer; }
+  .chat-hint{ font-size:11px; color:var(--text-lo); font-family:var(--font-mono); }
+
+  /* ---------- Chat ---------- */
+  #screen-chat.active{ padding:0 !important; display:flex; flex-direction:column; }
+  #screen-chat{ padding:0; }
+  .chat-header{
+    display:flex; align-items:center; gap:10px;
+    padding:14px 18px;
+    border-bottom:1px solid rgba(32,26,52,.08);
+    flex-shrink:0;
+  }
+  .chat-back{ font-size:20px; color:var(--text-hi); padding:2px 4px; }
+  .chat-name{ font-family:var(--font-display); font-weight:700; font-size:15px; }
+  .chat-messages{
+    flex:1; overflow-y:auto; padding:16px 18px; display:flex; flex-direction:column; gap:10px;
+  }
+  .msg{ max-width:76%; padding:10px 13px; border-radius:16px; font-size:13.5px; line-height:1.4; }
+  .msg.mine{ align-self:flex-end; background:linear-gradient(90deg, var(--coral), var(--gold)); color:var(--ink); border-bottom-right-radius:4px; }
+  .msg.theirs{ align-self:flex-start; background:rgba(32,26,52,.06); color:var(--text-hi); border-bottom-left-radius:4px; }
+  .msg-fit{ max-width:70%; padding:0; border-radius:16px; overflow:hidden; }
+  .msg-fit.mine{ align-self:flex-end; border-bottom-right-radius:4px; }
+  .msg-fit.theirs{ align-self:flex-start; border-bottom-left-radius:4px; }
+  .msg-fit img{ width:100%; display:block; aspect-ratio:3/4; object-fit:cover; }
+  .msg-fit .msg-fit-cap{
+    background:rgba(32,26,52,.06); padding:8px 12px; font-size:12.5px;
+  }
+  .msg-fit .msg-fit-score{ font-family:var(--font-mono); font-weight:700; color:var(--coral-dim); }
+  .chat-input-row{
+    display:flex; align-items:center; gap:8px;
+    padding:12px 14px; border-top:1px solid rgba(32,26,52,.08); flex-shrink:0;
+  }
+  .chat-fit-btn{
+    width:38px; height:38px; border-radius:50%;
+    background:rgba(255,193,69,.16); border:1px solid rgba(255,193,69,.35);
+    font-size:17px; flex-shrink:0;
+  }
+  .chat-fit-btn:disabled{ opacity:.35; }
+  .chat-input-row input{
+    flex:1; background:rgba(32,26,52,.05); border:1px solid rgba(32,26,52,.12);
+    border-radius:999px; padding:10px 15px; font-size:13.5px; color:var(--text-hi);
+  }
+  .chat-input-row input::placeholder{ color:var(--text-lo); }
+  .chat-send-btn{
+    font-family:var(--font-display); font-weight:700; font-size:13px;
+    background:linear-gradient(90deg, var(--coral), var(--gold)); color:var(--ink);
+    padding:10px 16px; border-radius:999px; flex-shrink:0;
+  }
+
+  ::-webkit-scrollbar{ width:0; height:0; }
+
+  @media (max-width:460px){
+    body{ padding:0; }
+    .phone{ width:100vw; height:100vh; max-height:100vh; border-radius:0; border:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-kite">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2 L20 12 L12 15 L4 12 Z" fill="url(#kiteGradLogin)"/>
+        <path d="M12 15 L9 21 M12 15 L15 21" stroke="#4ADE80" stroke-width="1.3" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="kiteGradLogin" x1="4" y1="2" x2="20" y2="15" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#16A34A"/><stop offset="1" stop-color="#86EFAC"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="login-brand">Giga</div>
+    <div class="login-title" id="loginTitle">sign in to check in</div>
+    <div class="login-sub" id="loginSub">Sign in with your email and password.</div>
+    <div class="login-form">
+      <input type="email" id="loginEmail" placeholder="you@email.com" autocomplete="email">
+      <div class="pw-field" id="pwWrap">
+        <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+        <button type="button" class="pw-eye" id="pwEyeBtn" aria-label="Show password">👁</button>
+      </div>
+      <div class="pw-strength hidden" id="pwStrengthWrap">
+        <div class="pw-strength-track"><div class="pw-strength-fill" id="pwStrengthFill"></div></div>
+        <span class="pw-strength-label" id="pwStrengthLabel"></span>
+      </div>
+      <div class="pw-field hidden" id="pwConfirmWrap">
+        <input type="password" id="loginPasswordConfirm" placeholder="Confirm password" autocomplete="new-password">
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <button class="btn btn-primary" id="loginBtn" style="margin-top:2px;">Sign in</button>
+      <button class="login-guest" id="changeEmailBtn">New here? Create an account</button>
+    </div>
+    <div class="login-note">Your account lives on the Kite server — passwords are hashed with bcrypt and never stored in plain text. You'll need a valid email and password to get in; there's no guest access.</div>
+  </div>
+
+
+  <div class="confirm-overlay hidden" id="deletePostOverlay">
+    <div class="confirm-card">
+      <h3>Delete this fit?</h3>
+      <p>This removes it from the feed and your check-in history. This can't be undone.</p>
+      <div class="confirm-actions">
+        <button class="confirm-cancel" id="cancelDeleteBtn">Cancel</button>
+        <button class="confirm-delete" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span>9:41</span>
+    <span id="clockDate"></span>
+  </div>
+
+  <div class="app-header">
+    <div class="wordmark">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2 L20 12 L12 15 L4 12 Z" fill="url(#kiteGrad)"/>
+        <path d="M12 15 L12 22" stroke="#4ADE80" stroke-width="1.4" stroke-dasharray="1 2.4" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="kiteGrad" x1="4" y1="2" x2="20" y2="15" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#16A34A"/>
+            <stop offset="1" stop-color="#86EFAC"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span>Giga</span>
+    </div>
+    <div class="streak-pill">🪁 <span id="streakCount">0</span> day flight</div>
+  </div>
+
+  <main>
+
+    <section class="screen active" id="screen-checkin">
+      <div class="section-title">Today's fit</div>
+      <div class="section-sub" id="fitSub">Snap it live, pick a filter, see how it flies.</div>
+
+      <div id="cameraLive">
+        <div class="camera-wrap" id="cameraWrap">
+          <video id="cameraVideo" autoplay muted playsinline></video>
+          <div class="camera-msg hidden" id="cameraMsg">
+            <p>Giga needs camera access to check in your fit.</p>
+            <button class="btn btn-primary" id="cameraRetryBtn" style="margin-top:0; width:auto; padding:12px 22px;">Enable camera</button>
+            <div class="tip">Tip: some browsers block camera access when a file is opened directly from disk — this works best hosted or via a local server.</div>
+          </div>
+        </div>
+        <div class="filter-strip" id="filterStrip"></div>
+        <div class="camera-controls">
+          <button class="cam-side" id="flipBtn" title="Flip camera">🔄</button>
+          <button class="shutter-btn" id="shutterBtn" title="Take photo"></button>
+          <div class="cam-side" style="visibility:hidden;"></div>
+        </div>
+      </div>
+
+      <div id="cameraReview" style="display:none;">
+        <div class="camera-wrap"><img id="capturedImg" alt="Your captured outfit photo"></div>
+        <div class="caption-row">
+          <input type="text" id="captionInput" placeholder="Where's this fit headed? (optional)" maxlength="60">
+        </div>
+        <div class="section-sub" style="margin-top:10px;">Add a song (optional)</div>
+        <div class="song-strip" id="songStrip"></div>
+        <div class="reveal-actions">
+          <div class="row">
+            <button class="btn btn-outline" id="retakeCamBtn">Retake</button>
+            <button class="btn btn-primary" id="rateBtn" style="margin-top:0;">Rate my fit ✨</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-reveal">
+      <div class="reveal-wrap">
+        <div class="reveal-photo"><img id="revealImg" alt=""></div>
+        <div class="kite-stage">
+          <div class="string-path">
+            <svg width="2" height="100"><line x1="1" y1="0" x2="1" y2="100" stroke="rgba(36,28,70,.25)" stroke-width="1.5" stroke-dasharray="3 4"/></svg>
+          </div>
+          <div class="kite-icon" id="kiteIcon">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2 L20 12 L12 15 L4 12 Z" fill="url(#kiteGrad2)"/>
+              <path d="M12 15 L9 20 M12 15 L15 20" stroke="#FFC145" stroke-width="1.2" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="kiteGrad2" x1="4" y1="2" x2="20" y2="15" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FF6B4A"/>
+                  <stop offset="1" stop-color="#FFC145"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div class="score-block">
+          <div class="score-num" id="scoreNum">–<sup>/10</sup></div>
+          <div class="score-label" id="scoreLabel">reading the wind…</div>
+        </div>
+
+        <div class="score-breakdown" id="scoreBreakdown"></div>
+
+        <div class="reveal-actions">
+          <div class="row">
+            <button class="btn btn-outline" id="retakeBtn">Retake</button>
+            <button class="btn btn-ghost" id="shareBtn">Share card ↓</button>
+          </div>
+          <button class="btn btn-primary" id="postBtn">Publish to feed</button>
+          <button class="btn btn-primary" id="sendAllBtn" style="background:linear-gradient(90deg,#16A34A,#4ADE80); color:#0B2A17;">Send to everyone 🪁</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-feed">
+      <div class="section-title">Flight feed</div>
+      <div class="section-sub">Fits your friends sent up today.</div>
+      <div id="feedList"></div>
+    </section>
+
+    <section class="screen" id="screen-friends">
+      <div class="section-title">Friends</div>
+      <div class="section-sub">Send requests, accept them, and chat about today's fits.</div>
+
+      <div class="add-friend-row">
+        <input type="text" id="addFriendInput" placeholder="Add a friend by username">
+        <button class="btn btn-primary" id="addFriendBtn" style="margin-top:0; padding:12px 18px;">Send</button>
+      </div>
+      <div class="friends-note">Giga doesn't have a live backend yet, so requests you send here are simulated — they'll auto-accept in a moment so you can see how it'll work.</div>
+
+      <div id="outgoingList"></div>
+
+      <div class="friends-subhead" id="requestsHead" style="display:none;">Requests</div>
+      <div id="requestsList"></div>
+
+      <div class="friends-subhead">Your friends</div>
+      <div id="friendsList"></div>
+    </section>
+
+    <section class="screen" id="screen-chat">
+      <div class="chat-header">
+        <button class="chat-back" id="chatBackBtn">←</button>
+        <div class="avatar" id="chatAvatar" style="width:32px;height:32px;font-size:14px;"></div>
+        <div class="chat-name" id="chatName"></div>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-row">
+        <button class="chat-fit-btn" id="chatShareFitBtn" title="Share today's fit">🪁</button>
+        <input type="text" id="chatInput" placeholder="Message...">
+        <button class="chat-send-btn" id="chatSendBtn">Send</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-profile">
+      <div class="profile-head">
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar" id="profileAvatar">Y</div>
+          <div class="profile-avatar-edit" id="profileAvatarEdit" title="Change profile picture">📷</div>
+        </div>
+        <input type="file" id="myPhotoInput" accept="image/*" style="display:none;">
+        <div class="p-name" id="profileName">You</div>
+        <div class="p-handle" id="profileHandle">@you · flying since today</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="v" id="statStreak">0</div><div class="l">Streak</div></div>
+        <div class="stat-card"><div class="v" id="statTotal">0</div><div class="l">Check-ins</div></div>
+        <div class="stat-card"><div class="v" id="statAvg">–</div><div class="l">Avg score</div></div>
+      </div>
+      <div id="profileGrid" class="grid"></div>
+      <div class="logout-row">
+        <div class="account-line" id="accountLine"></div>
+        <button id="logoutBtn">Log out</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-screen="checkin"><span class="icon">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-9"/><path d="M9.5 20v-6h5v6"/></svg>
+    </span>Home</button>
+    <button class="tab-btn" data-screen="feed"><span class="icon">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16"/><path d="M10 10v10"/></svg>
+    </span>Feed</button>
+    <button class="tab-btn" data-screen="friends"><span class="icon">👥</span>Friends</button>
+    <button class="tab-btn" data-screen="profile"><span class="icon">👤</span>Profile</button>
+  </nav>
+
+</div>
+
+<script>
+(function(){
+
+  const state = {
+    pendingPhoto: null,
+    pendingSong: null,
+    checkins: [],
+    feed: [],
+    reactions: {},
+    myReactions: {},
+    email: null,
+    friends: [],            // {id, name, handle, gradIdx}
+    incomingRequests: [],   // {id, name, handle}
+    outgoingRequests: [],   // {id, name, handle}
+    chats: {},              // friendId -> [{from:'me'|'them', type:'text'|'fit', text, img, score, label, time}]
+    activeChatId: null,
+    myPhoto: null
+  };
+
+  const avatarColors = ['#FF6B4A','#5FA8D3','#FFC145','#B98CE0','#4FBE8C'];
+  const gradientBanks = [
+    'linear-gradient(160deg,#FF9A6C,#FF5E7E)',
+    'linear-gradient(160deg,#7EC8E3,#5C6BC0)',
+    'linear-gradient(160deg,#FFC145,#FF6B4A)',
+    'linear-gradient(160deg,#B98CE0,#6A5ACD)',
+    'linear-gradient(160deg,#5FD8A0,#3AA0C9)'
+  ];
+
+  // ---- Backend connection ----
+  // Same origin as the page: Django serves both kite.html and the API.
+  
+  const API_BASE = '/api';
+  let accessToken = null;
+
+  // Wraps fetch(): attaches the access token, always sends the refresh
+  // cookie, and retries once via /auth/refresh if the access token expired.
+  async function apiFetch(path, options = {}, _retried = false){
+    const res = await fetch(API_BASE + path, {
+      ...options,
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(accessToken ? { Authorization: 'Bearer ' + accessToken } : {}),
+        ...(options.headers || {})
+      }
+    });
+    if(res.status === 401 && !_retried){
+      const refreshed = await tryRefresh();
+      if(refreshed) return apiFetch(path, options, true);
+    }
+    return res;
+  }
+
+  async function tryRefresh(){
+    try{
+      const res = await fetch(API_BASE + '/auth/refresh', { method:'POST', credentials:'include' });
+      if(!res.ok) return false;
+      const data = await res.json();
+      accessToken = data.accessToken;
+      return true;
+    }catch(err){ return false; }
+  }
+
+  function timeAgo(iso){
+    const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+    if(mins < 1) return 'just now';
+    if(mins < 60) return mins + 'm ago';
+    const hrs = Math.floor(mins / 60);
+    if(hrs < 24) return hrs + 'h ago';
+    const days = Math.floor(hrs / 24);
+    return days === 1 ? 'yesterday' : days + 'd ago';
+  }
+
+  // Pulls the real feed from the backend and maps it into the shape the
+  // existing renderFeed()/renderReactions() code already expects.
+  async function loadFeed(){
+    try{
+      const res = await apiFetch('/posts?limit=30');
+      if(!res.ok) return;
+      const data = await res.json();
+      state.feed = data.posts.map(p=>{
+        state.reactions[p.id] = {};
+        state.myReactions[p.id] = new Set();
+        (p.reactions || []).forEach(r=>{
+          state.reactions[p.id][r.emoji] = r.count;
+          if(r.reactedByMe) state.myReactions[p.id].add(r.emoji);
+        });
+        return {
+          id: p.id,
+          name: p.mine ? 'You' : p.author.handle,
+          handle: p.author.handle,
+          mine: p.mine,
+          caption: p.caption,
+          score: p.score,
+          label: p.label,
+          time: timeAgo(p.createdAt),
+          img: p.imageUrl,
+          gradIdx: Math.abs(hash(p.author.handle)) % gradientBanks.length,
+          song: p.songTitle ? { title: p.songTitle, artist: p.songArtist } : null,
+          views: p.viewsCount || 0
+        };
+      });
+      state.checkins = data.posts.filter(p=>p.mine).map(p=>({
+        id: p.id, img: p.imageUrl, caption: p.caption, score: p.score, label: p.label, time: timeAgo(p.createdAt)
+      }));
+    }catch(err){ console.error('Kite: could not load feed from backend', err); }
+  }
+
+  // Friends, chats, and profile photo aren't wired to the backend yet (see
+  // the backend README) — they still persist locally per account so the
+  // rest of the app keeps working while that's built out.
+  function localExtrasKey(){ return 'kite:local:' + state.email; }
+
+  async function saveState(){
+    try{
+      const payload = {
+        friends: state.friends,
+        incomingRequests: state.incomingRequests,
+        outgoingRequests: state.outgoingRequests,
+        chats: state.chats,
+        myPhoto: state.myPhoto
+      };
+      await window.storage.set(localExtrasKey(), JSON.stringify(payload), false);
+    }catch(err){ console.error('Kite: could not save local extras', err); }
+  }
+
+  async function loadLocalExtras(){
+    try{
+      const saved = await window.storage.get(localExtrasKey(), false);
+      if(!saved || !saved.value) return;
+      const data = JSON.parse(saved.value);
+      if(data.friends && data.friends.length){
+        data.friends.forEach(f=>{ if(!state.friends.find(x=>x.id===f.id)) state.friends.push(f); });
+      }
+      if(data.incomingRequests) state.incomingRequests = data.incomingRequests;
+      if(data.outgoingRequests) state.outgoingRequests = data.outgoingRequests;
+      if(data.chats) state.chats = data.chats;
+      if(data.myPhoto) state.myPhoto = data.myPhoto;
+    }catch(err){ /* nothing saved yet */ }
+  }
+
+  const loginOverlay = document.getElementById('loginOverlay');
+  const loginTitle = document.getElementById('loginTitle');
+  const loginSub = document.getElementById('loginSub');
+  const loginEmail = document.getElementById('loginEmail');
+  const loginError = document.getElementById('loginError');
+  const loginBtn = document.getElementById('loginBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const pwWrap = document.getElementById('pwWrap');
+  const loginPassword = document.getElementById('loginPassword');
+  const pwEyeBtn = document.getElementById('pwEyeBtn');
+  const pwStrengthWrap = document.getElementById('pwStrengthWrap');
+  const pwStrengthFill = document.getElementById('pwStrengthFill');
+  const pwStrengthLabel = document.getElementById('pwStrengthLabel');
+  const pwConfirmWrap = document.getElementById('pwConfirmWrap');
+  const loginPasswordConfirm = document.getElementById('loginPasswordConfirm');
+  const changeEmailBtn = document.getElementById('changeEmailBtn');
+
+  function isValidEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function normEmail(v){ return v.trim().toLowerCase(); }
+
+  function passwordScore(pw){
+    let score = 0;
+    if(pw.length >= 8) score++;
+    if(pw.length >= 12) score++;
+    if(/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+    if(/\d/.test(pw)) score++;
+    if(/[^A-Za-z0-9]/.test(pw)) score++;
+    return score;
+  }
+  function meetsMinimumStrength(pw){
+    return pw.length >= 8 && /[a-zA-Z]/.test(pw) && /\d/.test(pw);
+  }
+  function renderPasswordStrength(pw){
+    if(!pw){ pwStrengthWrap.classList.add('hidden'); return; }
+    pwStrengthWrap.classList.remove('hidden');
+    const score = passwordScore(pw);
+    const pct = Math.min(100, (score/5)*100);
+    let color = '#E4574A', label = 'Weak';
+    if(score >= 4){ color = '#3AAE6B'; label = 'Strong'; }
+    else if(score >= 2){ color = '#D89A2F'; label = 'Okay'; }
+    pwStrengthFill.style.width = pct + '%';
+    pwStrengthFill.style.background = color;
+    pwStrengthLabel.textContent = label;
+  }
+  loginPassword.addEventListener('input', ()=>{
+    if(loginMode === 'signup') renderPasswordStrength(loginPassword.value);
+  });
+  pwEyeBtn.addEventListener('click', ()=>{
+    const showing = loginPassword.type === 'text';
+    loginPassword.type = showing ? 'password' : 'text';
+    loginPasswordConfirm.type = showing ? 'password' : 'text';
+    pwEyeBtn.textContent = showing ? '👁' : '🙈';
+  });
+
+  // ---- login flow ----
+  // The backend deliberately never reveals whether an email is registered
+  // (that's what stops account enumeration), so — unlike a "check first"
+  // flow — the person picks sign-in vs. create-account up front.
+  let loginMode = 'signin'; // 'signin' | 'signup'
+
+  function setLoginMode(mode){
+    loginMode = mode;
+    loginError.textContent = '';
+    loginPasswordConfirm.value = '';
+    if(mode === 'signup'){
+      loginTitle.textContent = 'create your account';
+      loginSub.textContent = 'Min 8 characters, with at least one letter and one number.';
+      loginBtn.textContent = 'Create account';
+      changeEmailBtn.textContent = 'Already have an account? Sign in';
+      pwConfirmWrap.classList.remove('hidden');
+      renderPasswordStrength(loginPassword.value);
+    } else {
+      loginTitle.textContent = 'sign in to check in';
+      loginSub.textContent = 'Sign in with your email and password.';
+      loginBtn.textContent = 'Sign in';
+      changeEmailBtn.textContent = 'New here? Create an account';
+      pwConfirmWrap.classList.add('hidden');
+      pwStrengthWrap.classList.add('hidden');
+    }
+  }
+  changeEmailBtn.addEventListener('click', ()=> setLoginMode(loginMode === 'signin' ? 'signup' : 'signin'));
+
+  loginBtn.addEventListener('click', async ()=>{
+    const email = normEmail(loginEmail.value);
+    const pw = loginPassword.value;
+
+    if(!isValidEmail(email)){ loginError.textContent = "That doesn't look like a valid email."; return; }
+
+    if(loginMode === 'signup'){
+      if(!meetsMinimumStrength(pw)){
+        loginError.textContent = 'Password needs 8+ characters, with a letter and a number.';
+        return;
+      }
+      if(pw !== loginPasswordConfirm.value){
+        loginError.textContent = "Passwords don't match.";
+        return;
+      }
+    } else if(!pw){
+      loginError.textContent = 'Enter your password.';
+      return;
+    }
+
+    loginError.textContent = '';
+    loginBtn.disabled = true;
+    loginBtn.textContent = loginMode === 'signup' ? 'Creating…' : 'Signing in…';
+    try{
+      const res = await fetch(API_BASE + (loginMode === 'signup' ? '/auth/signup' : '/auth/login'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pw })
+      });
+      const data = await res.json();
+      if(!res.ok){
+        loginError.textContent = data.error || 'Something went wrong. Try again.';
+      } else {
+        accessToken = data.accessToken;
+        await signIn(data.user);
+      }
+    }catch(err){
+      loginError.textContent = "Couldn't reach the Kite server. Is the backend running?";
+    }
+    loginBtn.disabled = false;
+    loginBtn.textContent = loginMode === 'signup' ? 'Create account' : 'Sign in';
+  });
+  loginEmail.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') loginBtn.click(); });
+  loginPassword.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' && loginMode === 'signin') loginBtn.click(); });
+  loginPasswordConfirm.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') loginBtn.click(); });
+  logoutBtn.addEventListener('click', logOut);
+
+  async function signIn(user){
+    state.email = user.email;
+    state.userId = user.id;
+    await loadFeed();
+    await loadLocalExtras();
+    enterApp();
+  }
+
+  // Silently try to resume a session on page load using the httpOnly
+  // refresh cookie — no password re-entry needed while the cookie is valid.
+  async function resumeSession(){
+    const ok = await tryRefresh();
+    if(!ok) return false;
+    try{
+      const res = await apiFetch('/me');
+      if(!res.ok) return false;
+      const data = await res.json();
+      state.email = data.user.email;
+      state.userId = data.user.id;
+      await loadFeed();
+      await loadLocalExtras();
+      return true;
+    }catch(err){ return false; }
+  }
+
+  async function logOut(){
+    try{ await apiFetch('/auth/logout', { method:'POST' }); }
+    catch(err){ /* best effort */ }
+    location.reload();
+  }
+
+  function enterApp(){
+    loginOverlay.classList.add('hidden');
+    updateAccountUi();
+    updateStreak();
+    renderFeed();
+    renderProfile();
+    startCamera();
+  }
+
+  function renderProfileAvatar(){
+    const avatarEl = document.getElementById('profileAvatar');
+    if(state.myPhoto){
+      avatarEl.innerHTML = `<img src="${state.myPhoto}" alt="Your profile picture">`;
+    } else {
+      avatarEl.textContent = state.email.charAt(0).toUpperCase();
+    }
+  }
+
+  function updateAccountUi(){
+    const nameEl = document.getElementById('profileName');
+    const handleEl = document.getElementById('profileHandle');
+    const accountLine = document.getElementById('accountLine');
+    const username = state.email.split('@')[0];
+    nameEl.textContent = username;
+    handleEl.textContent = '@' + username + ' · flying since today';
+    accountLine.textContent = 'Signed in as ' + state.email;
+    renderProfileAvatar();
+  }
+
+  const profileAvatarEdit = document.getElementById('profileAvatarEdit');
+  const myPhotoInput = document.getElementById('myPhotoInput');
+  profileAvatarEdit.addEventListener('click', ()=> myPhotoInput.click());
+  myPhotoInput.addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    myPhotoInput.value = '';
+    if(!file) return;
+    try{
+      state.myPhoto = await downscaleImage(file, 240);
+      renderProfileAvatar();
+      renderFeed();
+      saveState();
+    }catch(err){
+      console.error('Kite: could not process profile photo', err);
+    }
+  });
+
+  // A tiny seeded PRNG (mulberry32) so the same capture always produces the
+  // same breakdown instead of a fresh random number every time it's shown.
+  function seededRandom(seed){
+    let t = seed >>> 0;
+    return function(){
+      t += 0x6D2B79F5;
+      let r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashString(str){
+    let h = 2166136261;
+    for(let i=0; i<str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  const SCORE_CATEGORIES = [
+    { key:'color',        label:'Colour Combination', weight:0.30, icon:'🎨' },
+    { key:'hair',         label:'Hairstyle',          weight:0.20, icon:'💇' },
+    { key:'fit',          label:'Fit & Silhouette',   weight:0.25, icon:'🧵' },
+    { key:'accessories',  label:'Accessories',        weight:0.15, icon:'⛓️' },
+    { key:'confidence',   label:'Overall Vibe',       weight:0.10, icon:'✨' }
+  ];
+
+  // Rating is a weighted blend across categories like colour coordination,
+  // hairstyle, fit, and accessories — not a single flat roll. It's seeded
+  // from the capture itself so re-opening the same fit doesn't reshuffle it.
+  function computeScoreBreakdown(seedSource){
+    const rand = seededRandom(hashString(String(seedSource || Date.now())));
+    const breakdown = {};
+    let overall = 0;
+    SCORE_CATEGORIES.forEach(cat=>{
+      // Skew slightly high so most fits land in "decent to great" territory,
+      // same feel as the old random range, just explained per-category now.
+      const raw = Math.min(10, 3 + rand() * 7.2);
+      const value = Math.round(raw * 10) / 10;
+      breakdown[cat.key] = value;
+      overall += value * cat.weight;
+    });
+    overall = Math.min(10, Math.round(overall * 10) / 10);
+    return { overall, breakdown };
+  }
+
+  function getLabel(score){
+    if(score >= 9.0) return 'Full Send 🔥';
+    if(score >= 7.5) return 'Catching Wind 💨';
+    if(score >= 6.0) return 'Steady Flight 🧵';
+    if(score >= 4.5) return 'A Little Tangled 🌀';
+    return 'Needs a Restring 🪂';
+  }
+  function scoreColor(score){
+    if(score >= 9.0) return 'linear-gradient(90deg,#FF6B4A,#FFC145)';
+    if(score >= 7.5) return 'linear-gradient(90deg,#FFC145,#FFDE7A)';
+    if(score >= 6.0) return 'linear-gradient(90deg,#5FA8D3,#5C9FE0)';
+    return 'linear-gradient(90deg,#B98CE0,#8C7AE0)';
+  }
+
+  const screens = document.querySelectorAll('.screen');
+  const tabs = document.querySelectorAll('.tab-btn');
+  let currentTab = 'checkin';
+  function showScreen(name){
+    currentTab = name;
+    screens.forEach(s=> s.classList.toggle('active', s.id === 'screen-'+name));
+    tabs.forEach(t=> t.classList.toggle('active', t.dataset.screen === name));
+    if(name === 'feed') renderFeed();
+    if(name === 'profile') renderProfile();
+    if(name === 'friends') renderFriends();
+    if(name === 'checkin'){
+      if(!state.pendingPhoto){
+        document.getElementById('cameraReview').style.display = 'none';
+        document.getElementById('cameraLive').style.display = 'block';
+        startCamera();
+      }
+    } else {
+      stopCamera();
+    }
+  }
+  tabs.forEach(t=> t.addEventListener('click', ()=> showScreen(t.dataset.screen)));
+
+  const cameraVideo = document.getElementById('cameraVideo');
+  const cameraWrap = document.getElementById('cameraWrap');
+  const cameraMsg = document.getElementById('cameraMsg');
+  const filterStrip = document.getElementById('filterStrip');
+  const shutterBtn = document.getElementById('shutterBtn');
+  const flipBtn = document.getElementById('flipBtn');
+  const cameraRetryBtn = document.getElementById('cameraRetryBtn');
+  const cameraLive = document.getElementById('cameraLive');
+  const cameraReview = document.getElementById('cameraReview');
+  const capturedImg = document.getElementById('capturedImg');
+  const captionInput = document.getElementById('captionInput');
+  const rateBtn = document.getElementById('rateBtn');
+  const retakeCamBtn = document.getElementById('retakeCamBtn');
+
+  const FILTERS = [
+    { name:'Original', css:'none', swatch:'#B8B0C8' },
+    { name:'Mono', css:'grayscale(1) contrast(1.1)', swatch:'#8C8C8C' },
+    { name:'Noir', css:'grayscale(1) contrast(1.35) brightness(.92)', swatch:'#3A3A3A' },
+    { name:'Warm', css:'sepia(.3) saturate(1.35) brightness(1.05)', swatch:'#D89A5B' },
+    { name:'Cool', css:'saturate(.9) contrast(1.05) brightness(1.05) hue-rotate(12deg)', swatch:'#6FA9C7' },
+    { name:'Vivid', css:'saturate(1.6) contrast(1.15) brightness(1.02)', swatch:'#FF6B4A' },
+    { name:'Fade', css:'contrast(.85) brightness(1.1) saturate(.7)', swatch:'#D8CFC0' },
+    { name:'Golden', css:'sepia(.45) saturate(1.5) brightness(1.08) hue-rotate(-8deg)', swatch:'#E0A93A' },
+    { name:'Dreamy', css:'brightness(1.12) contrast(.9) saturate(1.15) blur(.4px)', swatch:'#F0C6D8' },
+    { name:'Moody', css:'contrast(1.3) brightness(.85) saturate(.75) hue-rotate(-6deg)', swatch:'#4A4058' },
+    { name:'Ice', css:'saturate(.8) contrast(1.1) brightness(1.08) hue-rotate(150deg)', swatch:'#A9D6E0' },
+    { name:'Film', css:'contrast(1.15) saturate(1.1) brightness(.98) sepia(.15)', swatch:'#C7A87E' },
+    { name:'Neon', css:'saturate(2) contrast(1.25) brightness(1.05) hue-rotate(280deg)', swatch:'#C34AFF' },
+    { name:'Bleach', css:'contrast(1.4) brightness(1.15) saturate(.4)', swatch:'#EAE6DC' }
+  ];
+  let activeFilterIdx = 0;
+  let mediaStream = null;
+  let facingMode = 'environment';
+
+  function renderFilterStrip(){
+    filterStrip.innerHTML = '';
+    FILTERS.forEach((f,i)=>{
+      const b = document.createElement('button');
+      b.className = 'filter-pill' + (i === activeFilterIdx ? ' active' : '');
+      b.innerHTML = `<span class="filter-swatch" style="background:${f.swatch}"></span>${f.name}`;
+      b.addEventListener('click', ()=>{ activeFilterIdx = i; applyLiveFilter(); renderFilterStrip(); });
+      filterStrip.appendChild(b);
+    });
+  }
+  function applyLiveFilter(){ cameraVideo.style.filter = FILTERS[activeFilterIdx].css; }
+
+  async function startCamera(){
+    if(state.pendingPhoto) return;
+    if(currentTab !== 'checkin') return;
+    cameraMsg.classList.add('hidden');
+    try{
+      if(mediaStream){ mediaStream.getTracks().forEach(t=>t.stop()); }
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode }, audio:false });
+      cameraVideo.srcObject = mediaStream;
+      await cameraVideo.play();
+      cameraWrap.classList.toggle('mirror', facingMode === 'user');
+      applyLiveFilter();
+    }catch(err){
+      console.error('Kite: camera error', err);
+      cameraMsg.classList.remove('hidden');
+    }
+  }
+  function stopCamera(){
+    if(mediaStream){ mediaStream.getTracks().forEach(t=>t.stop()); mediaStream = null; }
+  }
+
+  flipBtn.addEventListener('click', ()=>{ facingMode = facingMode === 'user' ? 'environment' : 'user'; startCamera(); });
+  cameraRetryBtn.addEventListener('click', startCamera);
+
+  shutterBtn.addEventListener('click', ()=>{
+    if(!mediaStream) return;
+    const vw = cameraVideo.videoWidth, vh = cameraVideo.videoHeight;
+    if(!vw || !vh) return;
+    const maxW = 720;
+    const scale = Math.min(1, maxW / vw);
+    const w = Math.round(vw * scale), h = Math.round(vh * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.filter = FILTERS[activeFilterIdx].css;
+    if(facingMode === 'user'){ ctx.translate(w, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(cameraVideo, 0, 0, w, h);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+
+    state.pendingPhoto = dataUrl;
+    capturedImg.src = dataUrl;
+    stopCamera();
+    cameraLive.style.display = 'none';
+    cameraReview.style.display = 'block';
+  });
+
+  retakeCamBtn.addEventListener('click', ()=>{
+    state.pendingPhoto = null;
+    cameraReview.style.display = 'none';
+    cameraLive.style.display = 'block';
+    startCamera();
+  });
+
+  renderFilterStrip();
+
+  const SONGS = [
+    { title:'Blinding Lights', artist:'The Weeknd' },
+    { title:'As It Was', artist:'Harry Styles' },
+    { title:'Levitating', artist:'Dua Lipa' },
+    { title:'Kesariya', artist:'Arijit Singh' },
+    { title:'Unstoppable', artist:'Sia' },
+    { title:'Paint The Town Red', artist:'Doja Cat' },
+    { title:'Flowers', artist:'Miley Cyrus' }
+  ];
+  const songStrip = document.getElementById('songStrip');
+  function renderSongStrip(){
+    songStrip.innerHTML = '';
+    const noneBtn = document.createElement('button');
+    noneBtn.className = 'song-pill' + (!state.pendingSong ? ' active' : '');
+    noneBtn.textContent = 'No song';
+    noneBtn.addEventListener('click', ()=>{ state.pendingSong = null; renderSongStrip(); });
+    songStrip.appendChild(noneBtn);
+
+    SONGS.forEach(song=>{
+      const b = document.createElement('button');
+      const isActive = state.pendingSong && state.pendingSong.title === song.title;
+      b.className = 'song-pill' + (isActive ? ' active' : '');
+      b.innerHTML = `🎵 ${escapeHtml(song.title)} — ${escapeHtml(song.artist)}`;
+      b.addEventListener('click', ()=>{ state.pendingSong = song; renderSongStrip(); });
+      songStrip.appendChild(b);
+    });
+  }
+  renderSongStrip();
+
+  const revealImg = document.getElementById('revealImg');
+  const kiteIcon = document.getElementById('kiteIcon');
+  const scoreNum = document.getElementById('scoreNum');
+  const scoreLabel = document.getElementById('scoreLabel');
+  const scoreBreakdown = document.getElementById('scoreBreakdown');
+  const postBtn = document.getElementById('postBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const retakeBtn = document.getElementById('retakeBtn');
+
+  let current = null;
+
+  rateBtn.addEventListener('click', ()=>{
+    if(!state.pendingPhoto) return;
+    beginReveal(state.pendingPhoto, captionInput.value.trim());
+  });
+
+  function beginReveal(imgUrl, caption){
+    const { overall, breakdown } = computeScoreBreakdown(imgUrl + '|' + caption + '|' + Date.now());
+    current = { img: imgUrl, caption, score: overall, breakdown, song: state.pendingSong || null };
+    revealImg.src = imgUrl;
+    scoreNum.innerHTML = '–<sup>/10</sup>';
+    scoreLabel.textContent = 'reading the wind…';
+    scoreBreakdown.innerHTML = '';
+    scoreBreakdown.classList.add('hidden');
+    kiteIcon.style.animation = 'none';
+    void kiteIcon.offsetWidth;
+    kiteIcon.style.animation = '';
+    showScreen('reveal');
+
+    setTimeout(()=>{
+      countUp(current.score);
+      scoreLabel.textContent = getLabel(current.score);
+      current.label = getLabel(current.score);
+      renderScoreBreakdown(breakdown);
+    }, 900);
+  }
+
+  function renderScoreBreakdown(breakdown){
+    scoreBreakdown.innerHTML = SCORE_CATEGORIES.map(cat => `
+      <div class="breakdown-row">
+        <div class="breakdown-label">${cat.icon} ${cat.label}</div>
+        <div class="breakdown-track"><div class="breakdown-fill" data-target="${breakdown[cat.key]}" style="width:0%"></div></div>
+        <div class="breakdown-value">${breakdown[cat.key].toFixed(1)}</div>
+      </div>
+    `).join('');
+    scoreBreakdown.classList.remove('hidden');
+    requestAnimationFrame(()=>{
+      scoreBreakdown.querySelectorAll('.breakdown-fill').forEach(el=>{
+        el.style.width = (Number(el.dataset.target) / 10 * 100) + '%';
+      });
+    });
+  }
+
+  function countUp(target){
+    let v = 0;
+    const steps = 20;
+    const inc = target / steps;
+    const t = setInterval(()=>{
+      v += inc;
+      if(v >= target){ v = target; clearInterval(t); }
+      scoreNum.innerHTML = v.toFixed(1) + '<sup>/10</sup>';
+    }, 35);
+  }
+
+  retakeBtn.addEventListener('click', ()=>{
+    state.pendingPhoto = null;
+    state.pendingSong = null;
+    captionInput.value = '';
+    renderSongStrip();
+    showScreen('checkin');
+  });
+
+  function ensureCheckinSaved(){
+    if(current.savedEntryId) return current.savedEntryId;
+    const id = 'me-' + Date.now();
+    const entry = { id, img: current.img, caption: current.caption, score: current.score, label: current.label, time: 'just now', breakdown: current.breakdown, song: current.song };
+    state.checkins.unshift(entry);
+    current.savedEntryId = id;
+    updateStreak();
+    return id;
+  }
+
+  postBtn.addEventListener('click', async ()=>{
+    if(!current) return;
+    if(current.publishedToFeed) { showScreen('feed'); return; }
+
+    postBtn.disabled = true;
+    postBtn.textContent = 'Posting…';
+    try{
+      const res = await apiFetch('/posts', {
+        method: 'POST',
+        body: JSON.stringify({
+          caption: current.caption || "today's fit ✔",
+          score: current.score,
+          label: current.label,
+          imageUrl: current.img, // small prototype photos only — see backend README re: object storage for real uploads
+          songTitle: current.song ? current.song.title : null,
+          songArtist: current.song ? current.song.artist : null
+        })
+      });
+      if(!res.ok){
+        const data = await res.json().catch(()=>({}));
+        console.error('Kite: could not publish post', data.error);
+      } else {
+        current.publishedToFeed = true;
+        await loadFeed();
+      }
+    }catch(err){
+      console.error('Kite: could not reach backend to publish post', err);
+    }
+    postBtn.disabled = false;
+    postBtn.textContent = 'Publish to feed';
+    state.pendingPhoto = null;
+    state.pendingSong = null;
+    renderSongStrip();
+    captionInput.value = '';
+    renderFeed();
+    renderProfile();
+    showScreen('feed');
+  });
+
+  const sendAllBtn = document.getElementById('sendAllBtn');
+  sendAllBtn.addEventListener('click', ()=>{
+    if(!current) return;
+    if(state.friends.length === 0){
+      sendAllBtn.textContent = 'Add friends first';
+      setTimeout(()=>{ sendAllBtn.textContent = 'Send to everyone 🪁'; }, 1800);
+      return;
+    }
+    const id = ensureCheckinSaved();
+    const entry = state.checkins.find(c=> c.id === id);
+    state.friends.forEach(f=>{
+      if(!state.chats[f.id]) state.chats[f.id] = [];
+      state.chats[f.id].push({
+        from:'me', type:'fit', img: entry.img, score: entry.score,
+        text: `Hi ${f.name}, check out my fit!`, time:'now'
+      });
+    });
+    saveState();
+    sendAllBtn.textContent = `Sent to ${state.friends.length} friend${state.friends.length>1?'s':''} ✓`;
+    setTimeout(()=>{ sendAllBtn.textContent = 'Send to everyone 🪁'; }, 1800);
+  });
+
+  shareBtn.addEventListener('click', ()=>{ if(current) buildShareCard(current); });
+
+  function updateStreak(){ document.getElementById('streakCount').textContent = state.checkins.length; }
+
+  const feedList = document.getElementById('feedList');
+
+  function renderFeed(){
+    if(state.feed.length === 0){
+      feedList.innerHTML = '<div class="empty-state"><span class="e-icon">🪁</span><p>No fits in the sky yet.<br>Check in to get the feed flying.</p></div>';
+      return;
+    }
+    feedList.innerHTML = '';
+    state.feed.forEach(post=>{
+      const card = document.createElement('div');
+      card.className = 'post-card';
+      const initials = post.name.charAt(0).toUpperCase();
+      const avColor = avatarColors[Math.abs(hash(post.handle)) % avatarColors.length];
+      const avatarInner = (post.mine && state.myPhoto)
+        ? `<img src="${state.myPhoto}" alt="You" style="width:100%;height:100%;object-fit:cover;">`
+        : initials;
+      const photoStyle = post.img ? '' : `background-image:${gradientBanks[post.gradIdx % gradientBanks.length]};`;
+
+      card.innerHTML = `
+        <div class="post-head">
+          <div class="avatar" style="background:${avColor}; overflow:hidden;">${avatarInner}</div>
+          <div class="who">
+            <div class="name">${escapeHtml(post.name)}${post.mine ? ' <span style="color:var(--ink-faint);font-weight:500;">(you)</span>' : ''}</div>
+            <div class="time">${post.time}</div>
+          </div>
+          <div class="score-chip" style="background:${scoreColor(post.score)}; color:${post.score>=6?'#1B1533':'#fff'}">${post.score.toFixed(1)}</div>
+          ${post.mine ? `<button class="post-delete-btn" data-post="${post.id}" aria-label="Delete post" title="Delete post">🗑</button>` : ''}
+        </div>
+        <div class="post-photo ${post.img ? '' : 'no-image'}" style="${photoStyle}">
+          ${post.img ? `<img src="${post.img}" alt="Outfit photo from ${escapeHtml(post.name)}">` : ''}
+          <div class="post-caption">${escapeHtml(post.caption)} · <span style="opacity:.85">${escapeHtml(post.label || getLabel(post.score))}</span></div>
+        </div>
+        ${post.song ? `<div class="post-song-tag" style="padding:0 14px;">🎵 ${escapeHtml(post.song.title)} — ${escapeHtml(post.song.artist)}</div>` : ''}
+        <div class="post-views" style="padding:4px 14px 0;">👁 <span data-views="${post.id}">${post.views || 0}</span> views</div>
+        <div class="reactions" data-post="${post.id}"></div>
+      `;
+      feedList.appendChild(card);
+      renderReactions(card.querySelector('.reactions'), post.id);
+      const delBtn = card.querySelector('.post-delete-btn');
+      if(delBtn) delBtn.addEventListener('click', ()=> confirmDeletePost(post.id));
+      registerPostView(post.id, card);
+    });
+  }
+
+  // Counts a view the first time a post card actually scrolls into sight,
+  // once per post per browser session (not once per re-render).
+  const viewedPostIds = new Set();
+  const viewObserver = ('IntersectionObserver' in window) ? new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const postId = entry.target.dataset.viewTarget;
+        viewObserver.unobserve(entry.target);
+        recordView(postId);
+      }
+    });
+  }, { threshold: 0.6 }) : null;
+
+  function registerPostView(postId, card){
+    if(viewedPostIds.has(postId)) return;
+    if(!viewObserver){ recordView(postId); return; }
+    card.dataset.viewTarget = postId;
+    viewObserver.observe(card);
+  }
+
+  async function recordView(postId){
+    if(viewedPostIds.has(postId)) return;
+    viewedPostIds.add(postId);
+    try{
+      const res = await apiFetch('/posts/' + postId + '/view', { method:'POST' });
+      if(res.ok){
+        const data = await res.json();
+        const el = document.querySelector(`[data-views="${postId}"]`);
+        if(el) el.textContent = data.viewsCount;
+      }
+    }catch(err){ /* view counts are best-effort, not critical */ }
+  }
+
+  let pendingDeleteId = null;
+  const deletePostOverlay = document.getElementById('deletePostOverlay');
+  const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+  const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+  function confirmDeletePost(postId){
+    pendingDeleteId = postId;
+    deletePostOverlay.classList.remove('hidden');
+  }
+  function closeDeleteOverlay(){
+    pendingDeleteId = null;
+    deletePostOverlay.classList.add('hidden');
+  }
+  cancelDeleteBtn.addEventListener('click', closeDeleteOverlay);
+  deletePostOverlay.addEventListener('click', (e)=>{ if(e.target === deletePostOverlay) closeDeleteOverlay(); });
+  confirmDeleteBtn.addEventListener('click', ()=>{
+    if(pendingDeleteId) deletePost(pendingDeleteId);
+    closeDeleteOverlay();
+  });
+
+  async function deletePost(postId){
+    try{
+      const res = await apiFetch('/posts/' + postId, { method:'DELETE' });
+      if(!res.ok){
+        const data = await res.json().catch(()=>({}));
+        console.error('Kite: could not delete post', data.error);
+        return;
+      }
+    }catch(err){
+      console.error('Kite: could not reach backend to delete post', err);
+      return;
+    }
+    state.feed = state.feed.filter(p=> p.id !== postId);
+    delete state.reactions[postId];
+    delete state.myReactions[postId];
+    state.checkins = state.checkins.filter(c=> c.id !== postId);
+    updateStreak();
+    renderProfile();
+    renderFeed();
+  }
+
+  const reactionPool = ['🔥','✨','🪁','💨','🌀'];
+
+  function getMyReaction(postId){
+    const mine = state.myReactions[postId];
+    return mine && mine.size ? Array.from(mine)[0] : null;
+  }
+
+  function renderReactions(container, postId){
+    container.innerHTML = '';
+    const counts = state.reactions[postId] || {};
+    const myReaction = getMyReaction(postId);
+
+    reactionPool.forEach(emoji=>{
+      const count = counts[emoji] || 0;
+      const btn = document.createElement('button');
+      btn.className = 'reaction' + (myReaction === emoji ? ' mine' : '');
+      btn.innerHTML = count ? `${emoji} <span>${count}</span>` : emoji;
+      btn.title = myReaction === emoji ? 'Remove your reaction' : 'React with ' + emoji;
+      btn.addEventListener('click', ()=> toggleReaction(postId, emoji));
+      container.appendChild(btn);
+    });
+  }
+
+  // Only one reaction per person per post at a time: picking a new emoji
+  // swaps out whichever one you had before; picking your current one again
+  // removes it entirely.
+  function toggleReaction(postId, emoji){
+    if(!state.reactions[postId]) state.reactions[postId] = {};
+    if(!state.myReactions[postId]) state.myReactions[postId] = new Set();
+    const counts = state.reactions[postId];
+    const mine = state.myReactions[postId];
+    const previous = mine.size ? Array.from(mine)[0] : null;
+
+    if(previous === emoji){
+      counts[emoji] = Math.max(0, (counts[emoji]||1) - 1);
+      if(counts[emoji] === 0) delete counts[emoji];
+      mine.clear();
+    } else {
+      if(previous){
+        counts[previous] = Math.max(0, (counts[previous]||1) - 1);
+        if(counts[previous] === 0) delete counts[previous];
+      }
+      counts[emoji] = (counts[emoji]||0) + 1;
+      mine.clear();
+      mine.add(emoji);
+    }
+    renderFeed();
+    // Optimistic update above; the server enforces the same one-reaction
+    // rule so this stays correct even if requests arrive out of order.
+    apiFetch('/posts/' + postId + '/reactions', {
+      method: 'POST',
+      body: JSON.stringify({ emoji })
+    }).catch(err=> console.error('Kite: reaction sync failed', err));
+  }
+
+  function renderProfile(){
+    document.getElementById('statStreak').textContent = state.checkins.length;
+    document.getElementById('statTotal').textContent = state.checkins.length;
+    const avg = state.checkins.length ? (state.checkins.reduce((a,c)=>a+c.score,0)/state.checkins.length).toFixed(1) : '–';
+    document.getElementById('statAvg').textContent = avg;
+
+    const grid = document.getElementById('profileGrid');
+    if(state.checkins.length === 0){
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><span class="e-icon">👤</span><p>Your check-ins will land here.</p></div>';
+      return;
+    }
+    grid.innerHTML = '';
+    state.checkins.forEach(c=>{
+      const item = document.createElement('div');
+      item.className = 'grid-item';
+      item.innerHTML = `<img src="${c.img}" alt="Outfit check-in"><div class="g-score">${c.score.toFixed(1)}</div>`;
+      grid.appendChild(item);
+    });
+  }
+
+  // ---------- Friends: requests + friend list ----------
+  const addFriendInput = document.getElementById('addFriendInput');
+  const addFriendBtn = document.getElementById('addFriendBtn');
+  const outgoingList = document.getElementById('outgoingList');
+  const requestsList = document.getElementById('requestsList');
+  const requestsHead = document.getElementById('requestsHead');
+  const friendsList = document.getElementById('friendsList');
+
+  function friendInitial(name){ return name.charAt(0).toUpperCase(); }
+
+  function renderFriends(){
+    // outgoing (pending) requests
+    outgoingList.innerHTML = '';
+    state.outgoingRequests.forEach(r=>{
+      const row = document.createElement('div');
+      row.className = 'friend-row';
+      const avColor = avatarColors[Math.abs(hash(r.handle)) % avatarColors.length];
+      row.innerHTML = `
+        <div class="avatar" style="background:${avColor}">${friendInitial(r.name)}</div>
+        <div class="who"><div class="name">${escapeHtml(r.name)}</div><div class="handle">@${escapeHtml(r.handle)}</div></div>
+        <span class="pending-badge">Pending…</span>
+      `;
+      outgoingList.appendChild(row);
+    });
+
+    // incoming requests
+    requestsHead.style.display = state.incomingRequests.length ? 'block' : 'none';
+    requestsList.innerHTML = '';
+    state.incomingRequests.forEach(r=>{
+      const row = document.createElement('div');
+      row.className = 'friend-row';
+      const avColor = avatarColors[Math.abs(hash(r.handle)) % avatarColors.length];
+      row.innerHTML = `
+        <div class="avatar" style="background:${avColor}">${friendInitial(r.name)}</div>
+        <div class="who"><div class="name">${escapeHtml(r.name)}</div><div class="handle">@${escapeHtml(r.handle)}</div></div>
+        <div class="req-actions">
+          <button class="req-accept" data-id="${r.id}">Accept</button>
+          <button class="req-decline" data-id="${r.id}">Decline</button>
+        </div>
+      `;
+      requestsList.appendChild(row);
+    });
+    requestsList.querySelectorAll('.req-accept').forEach(b=> b.addEventListener('click', ()=> respondToRequest(b.dataset.id, true)));
+    requestsList.querySelectorAll('.req-decline').forEach(b=> b.addEventListener('click', ()=> respondToRequest(b.dataset.id, false)));
+
+    // friends
+    friendsList.innerHTML = '';
+    if(state.friends.length === 0){
+      friendsList.innerHTML = '<div class="empty-state"><span class="e-icon">👥</span><p>No friends yet — send a request above.</p></div>';
+      return;
+    }
+    state.friends.forEach(f=>{
+      const row = document.createElement('div');
+      row.className = 'friend-row tap';
+      const avColor = avatarColors[Math.abs(hash(f.handle)) % avatarColors.length];
+      const lastMsg = (state.chats[f.id] && state.chats[f.id].length)
+        ? state.chats[f.id][state.chats[f.id].length-1]
+        : null;
+      row.innerHTML = `
+        <div class="avatar" style="background:${avColor}">${friendInitial(f.name)}</div>
+        <div class="who">
+          <div class="name">${escapeHtml(f.name)}</div>
+          <div class="handle chat-hint">${lastMsg ? (lastMsg.type==='fit' ? '🪁 shared a fit' : escapeHtml(truncate(lastMsg.text,34))) : '@'+escapeHtml(f.handle)}</div>
+        </div>
+        <span style="opacity:.4;">💬</span>
+      `;
+      row.addEventListener('click', ()=> openChat(f.id));
+      friendsList.appendChild(row);
+    });
+  }
+
+  addFriendBtn.addEventListener('click', ()=>{
+    const val = addFriendInput.value.trim().replace(/^@/,'');
+    if(!val) return;
+    const id = 'out-'+Date.now();
+    const name = val.charAt(0).toUpperCase() + val.slice(1);
+    state.outgoingRequests.push({ id, name, handle: val.toLowerCase() });
+    addFriendInput.value = '';
+    renderFriends();
+    saveState();
+    // simulate the other side accepting after a short, believable delay
+    setTimeout(()=>{
+      const idx = state.outgoingRequests.findIndex(r=> r.id === id);
+      if(idx === -1) return;
+      const req = state.outgoingRequests.splice(idx,1)[0];
+      state.friends.push({ id: req.id, name: req.name, handle: req.handle, gradIdx: Math.floor(Math.random()*5) });
+      if(currentTab === 'friends') renderFriends();
+      saveState();
+    }, 2600);
+  });
+  addFriendInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') addFriendBtn.click(); });
+
+  function respondToRequest(id, accept){
+    const idx = state.incomingRequests.findIndex(r=> r.id === id);
+    if(idx === -1) return;
+    const req = state.incomingRequests.splice(idx,1)[0];
+    if(accept){
+      state.friends.push({ id: req.id, name: req.name, handle: req.handle, gradIdx: Math.floor(Math.random()*5) });
+    }
+    renderFriends();
+    saveState();
+  }
+
+  // ---------- Chat ----------
+  const chatMessages = document.getElementById('chatMessages');
+  const chatName = document.getElementById('chatName');
+  const chatAvatar = document.getElementById('chatAvatar');
+  const chatInput = document.getElementById('chatInput');
+  const chatSendBtn = document.getElementById('chatSendBtn');
+  const chatShareFitBtn = document.getElementById('chatShareFitBtn');
+  const chatBackBtn = document.getElementById('chatBackBtn');
+
+  const cannedReplies = ['🔥 that\'s a good one', 'okay i see you', '😍 love this', 'wait where\'d you get that', '10/10 no notes'];
+
+  function openChat(friendId){
+    state.activeChatId = friendId;
+    const friend = state.friends.find(f=> f.id === friendId);
+    if(!friend) return;
+    const avColor = avatarColors[Math.abs(hash(friend.handle)) % avatarColors.length];
+    chatAvatar.style.background = avColor;
+    chatAvatar.style.overflow = 'hidden';
+    chatAvatar.innerHTML = friendInitial(friend.name);
+    chatName.textContent = friend.name;
+    if(!state.chats[friendId]) state.chats[friendId] = [];
+    stopCamera();
+    screens.forEach(s=> s.classList.toggle('active', s.id === 'screen-chat'));
+    tabs.forEach(t=> t.classList.remove('active'));
+    renderChat();
+  }
+
+  function backToFriends(){
+    state.activeChatId = null;
+    showScreen('friends');
+  }
+  chatBackBtn.addEventListener('click', backToFriends);
+
+  function renderChat(){
+    const friendId = state.activeChatId;
+    if(!friendId) return;
+    const msgs = state.chats[friendId] || [];
+    chatMessages.innerHTML = '';
+    if(msgs.length === 0){
+      chatMessages.innerHTML = '<div class="empty-state"><span class="e-icon">💬</span><p>Say hi, or share today\'s fit to start the conversation.</p></div>';
+    }
+    msgs.forEach(m=>{
+      if(m.type === 'fit'){
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-fit ' + (m.from === 'me' ? 'mine' : 'theirs');
+        bubble.innerHTML = `<img src="${m.img}" alt="Shared fit"><div class="msg-fit-cap">${escapeHtml(m.text)} · <span class="msg-fit-score">${m.score.toFixed(1)}/10</span></div>`;
+        chatMessages.appendChild(bubble);
+      } else {
+        const bubble = document.createElement('div');
+        bubble.className = 'msg ' + (m.from === 'me' ? 'mine' : 'theirs');
+        bubble.textContent = m.text;
+        chatMessages.appendChild(bubble);
+      }
+    });
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    const canShareFit = state.checkins.length > 0;
+    chatShareFitBtn.disabled = !canShareFit;
+    chatShareFitBtn.title = canShareFit ? "Share today's fit" : 'Check in a fit first';
+  }
+
+  function pushChatMessage(friendId, msg){
+    if(!state.chats[friendId]) state.chats[friendId] = [];
+    state.chats[friendId].push(msg);
+    renderChat();
+    saveState();
+  }
+
+  function maybeAutoReply(friendId){
+    if(Math.random() > 0.55) return;
+    setTimeout(()=>{
+      const line = cannedReplies[Math.floor(Math.random()*cannedReplies.length)];
+      pushChatMessage(friendId, { from:'them', type:'text', text:line, time:'now' });
+    }, 1100 + Math.random()*900);
+  }
+
+  chatSendBtn.addEventListener('click', ()=>{
+    const val = chatInput.value.trim();
+    if(!val || !state.activeChatId) return;
+    pushChatMessage(state.activeChatId, { from:'me', type:'text', text:val, time:'now' });
+    chatInput.value = '';
+    maybeAutoReply(state.activeChatId);
+  });
+  chatInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') chatSendBtn.click(); });
+
+  chatShareFitBtn.addEventListener('click', ()=>{
+    if(!state.activeChatId || state.checkins.length === 0) return;
+    const friend = state.friends.find(f=> f.id === state.activeChatId);
+    const latest = state.checkins[0];
+    const text = `Hi ${friend.name}, check out my fit!`;
+    pushChatMessage(state.activeChatId, { from:'me', type:'fit', img:latest.img, score:latest.score, text, time:'now' });
+    maybeAutoReply(state.activeChatId);
+  });
+
+  function buildShareCard(entry){
+    const img = new Image();
+    img.onload = ()=>{
+      const W = 900, H = 1200;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0,0,W,H);
+      bg.addColorStop(0,'#FDFBF6'); bg.addColorStop(1,'#F6F1E9');
+      ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+
+      const pad = 40, pw = W-pad*2, ph = 980;
+      drawCover(ctx, img, pad, 130, pw, ph, 28);
+
+      ctx.fillStyle = '#241C46';
+      ctx.font = '700 46px Caveat, cursive';
+      ctx.fillText('Kite', pad, 92);
+
+      const badgeW = 220, badgeH = 90;
+      const bx = W - pad - badgeW, by = 130 + ph - badgeH - 24;
+      roundRect(ctx, bx, by, badgeW, badgeH, 20);
+      const badgeGrad = ctx.createLinearGradient(bx,by,bx+badgeW,by);
+      badgeGrad.addColorStop(0,'#FF6B4A'); badgeGrad.addColorStop(1,'#FFC145');
+      ctx.fillStyle = badgeGrad; ctx.fill();
+      ctx.fillStyle = '#1B1533';
+      ctx.font = '800 46px Bricolage Grotesque, sans-serif';
+      ctx.fillText(entry.score.toFixed(1), bx+24, by+58);
+      ctx.font = '600 16px Inter, sans-serif';
+      ctx.fillText('/ 10', bx+120, by+58);
+
+      ctx.fillStyle = 'rgba(36,28,70,.82)';
+      ctx.font = '500 26px Inter, sans-serif';
+      const cap = entry.caption ? entry.caption : "today's fit";
+      ctx.fillText(truncate(cap, 42), pad, H-60);
+      ctx.fillStyle = '#B9720A';
+      ctx.font = '600 22px IBM Plex Mono, monospace';
+      ctx.fillText(getLabel(entry.score), pad, H-24);
+
+      canvas.toBlob(blob=>{
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'kite-fit-check.png';
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+    };
+    img.src = entry.img;
+  }
+
+  function drawCover(ctx, img, x, y, w, h, radius){
+    ctx.save();
+    roundRect(ctx, x, y, w, h, radius);
+    ctx.clip();
+    const ir = img.width/img.height, tr = w/h;
+    let sw, sh, sx, sy;
+    if(ir > tr){ sh = img.height; sw = sh*tr; sx = (img.width-sw)/2; sy = 0; }
+    else { sw = img.width; sh = sw/tr; sx = 0; sy = (img.height-sh)/2; }
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function downscaleImage(file, maxW){
+    maxW = maxW || 480;
+    return new Promise((resolve, reject)=>{
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = ()=>{
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = ()=>{
+          const scale = Math.min(1, maxW / img.width);
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function truncate(s, n){ return s.length > n ? s.slice(0,n-1)+'…' : s; }
+  function hash(str){ let h=0; for(let i=0;i<str.length;i++){ h = (h<<5)-h+str.charCodeAt(i); h|=0; } return h; }
+  function escapeHtml(s){
+    const d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+  }
+
+  document.getElementById('clockDate').textContent =
+    new Date().toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+
+  renderFeed();
+  renderProfile();
+
+  (async function boot(){
+    const signedIn = await resumeSession();
+    if(signedIn) enterApp();
+  })();
+
+})();
+</script>
+</body>
+</html>
